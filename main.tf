@@ -22,8 +22,7 @@ resource "aws_iam_policy" "test-policy" {
     name = "Test-SSM-Policy"
     path = "/"
     description = "Test Policy with Terraform!"
-    policy = jsondecode(
-        {
+    policy = jsonencode({
     "Version": "2012-10-17",
     "Statement": [
         {
@@ -74,12 +73,12 @@ resource "aws_iam_policy" "test-policy" {
    )
 
 }
-
+/*
 resource "aws_iam_role" "role" {
     name = "Test-Role-Terraform"
     assume_role_policy = aws_iam_policy.test-policy.policy
 }
-
+*/
 
 
 
@@ -89,7 +88,7 @@ resource "aws_iam_role" "role" {
 resource "aws_instance" "backup-test-server" {
     instance_type = "t2.micro"
     ami = "ami-0bdc7d025135d7b49"
-    subnet_id = aws_subnet.echo-kilo-test-subnet.id
+    subnet_id = aws_subnet.echo-kilo-test-subnet01.id
     tags = {
         Name = "backup-test-server"
         Operating_System = "Ubuntu_Server_24.04"
