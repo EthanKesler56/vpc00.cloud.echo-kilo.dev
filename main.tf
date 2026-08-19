@@ -64,6 +64,13 @@ subnet_id = aws_subnet.echo-kilo-test-subnet01.id
 route_table_id = aws_route_table.echo-kilo-test-route-table.id
 }
 
+resource "aws_route_table_association" "echo-kilo-test-vpc-subnet02-route-table" {
+  subnet_id = aws_subnet.echo-kilo-test-subnet02
+  route_table_id = aws_nat_gateway.echo-kilo-test-ngw.id
+}
+
+
+
 resource "aws_security_group" "allow-443" {
     name = "allow-443"
     description = "Allow 443 outbound"
