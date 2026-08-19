@@ -19,6 +19,7 @@ resource "aws_subnet" "echo-kilo-test-subnet01" {
   }
 }
 
+<<<<<<< HEAD
 
 resource "aws_internet_gateway" "echo-kilo-test-igw" {
     vpc_id = aws_vpc.echo-kilo-test-vpc.id
@@ -27,6 +28,33 @@ resource "aws_internet_gateway" "echo-kilo-test-igw" {
     }
 }
 
+=======
+resource "aws_subnet" "echo-kilo-test-subnet02" {
+  vpc_id = aws_vpc.echo-kilo-test-vpc.id  
+  cidr_block = "172.16.2.0/24" 
+  tags = {
+    Name = "echo-kilo-test-subnet02"
+    Type = "Private"
+  }
+}
+
+
+resource "aws_internet_gateway" "echo-kilo-test-igw" {
+    vpc_id = aws_vpc.echo-kilo-test-vpc.id
+    tags = {
+        Name = "echo-kilo-test-igw"
+    }
+}
+
+
+  
+resource "aws_nat_gateway" "echo-kilo-test-ngw"{
+    allocation_id = aws_eip.echo-kilo-eip.id
+    subnet_id = aws_subnet.echo-kilo-test-subnet01.id  
+
+
+}
+>>>>>>> 744935e (added NAT gatway)
 
 resource "aws_route_table" "echo-kilo-test-public-route-table" {
     vpc_id = aws_vpc.echo-kilo-test-vpc.id
@@ -41,6 +69,10 @@ resource "aws_route_table" "echo-kilo-test-public-route-table" {
     }
 
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 744935e (added NAT gatway)
 resource "aws_route_table_association" "echo-kilo-test-vpc-to-internet-route-table" {
 subnet_id = aws_subnet.echo-kilo-test-subnet01.id
 route_table_id = aws_route_table.echo-kilo-test-public-route-table.id
@@ -86,9 +118,23 @@ resource "aws_route_table" "echo-kilo-test-private-route-table" {
     }
 }
 
+<<<<<<< HEAD
 resource "aws_route_table_association" "private-route-table" {
     subnet_id = aws_subnet.echo-kilo-test-subnet02.id
     route_table_id = aws_route_table.echo-kilo-test-private-route-table.id
+=======
+
+resource "aws_vpc_security_group_ingress_rule" "allow_traffic_from_my_ipv4" {
+    security_group_id = aws_security_group.allow-443.id
+    cidr_ipv4 = "79.127.136.113/32"
+    ip_protocol = "-1"
+}
+
+resource "aws_eip" "echo-kilo-eip" {
+    domain = "vpc"
+    instance = aws_instance.backup-test-server.id
+    
+>>>>>>> 744935e (added NAT gatway)
 }
 
 resource "aws_iam_role" "terraform-role" {
