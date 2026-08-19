@@ -15,14 +15,33 @@ resource "aws_subnet" "echo-kilo-test-subnet01" {
   cidr_block = "172.16.1.0/24"
   tags = {
     Name = "echo-kilo-test-subnet01"
+    Type = "Public"
   }
 }
-  
-resource "aws_internet_gateway" "echo-kilo-test-igw"{
-vpc_id = aws_vpc.echo-kilo-test-vpc.id
-tags = {
-    Name = "echo-kilo-test-igw"
+
+resource "aws_subnet" "echo-kilo-test-subnet02" {
+  vpc_id = aws_vpc.echo-kilo-test-vpc.id  
+  cidr_block = "172.16.2.0/24" 
+  tags = {
+    Name = "echo-kilo-test-subnet02"
+    Type = "Private"
+  }
 }
+
+
+resource "aws_internet_gateway" "echo-kilo-test-igw" {
+    vpc_id = aws_vpc.echo-kilo-test-vpc.id
+    tags = {
+        Name = "echo-kilo-test-igw"
+    }
+}
+
+
+  
+resource "aws_nat_gateway" "echo-kilo-test-ngw"{
+    allocation_id = aws_eip.echo-kilo-eip.id
+    subnet_id = aws_subnet.echo-kilo-test-subnet01.id  
+
 
 }
 
@@ -37,6 +56,9 @@ resource "aws_route_table" "echo-kilo-test-route-table" {
         }
 
     }
+
+
+
 resource "aws_route_table_association" "echo-kilo-test-vpc-to-internet-route-table" {
 subnet_id = aws_subnet.echo-kilo-test-subnet01.id
 route_table_id = aws_route_table.echo-kilo-test-route-table.id
@@ -61,7 +83,7 @@ resource "aws_vpc_security_group_egress_rule" "allow_all" {
 
 resource "aws_vpc_security_group_ingress_rule" "allow_traffic_from_my_ipv4" {
     security_group_id = aws_security_group.allow-443.id
-    cidr_ipv4 = "50.5.80.60/32"
+    cidr_ipv4 = "79.127.136.113/32"
     ip_protocol = "-1"
 }
 
