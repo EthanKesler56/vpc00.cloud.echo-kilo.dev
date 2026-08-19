@@ -51,12 +51,11 @@ resource "aws_security_group" "allow-443" {
     }
 }
 
-resource "aws_vpc_security_group_egress_rule" "allow_443_ipv4" {
+resource "aws_vpc_security_group_egress_rule" "allow_all" {
     security_group_id = aws_security_group.allow-443.id
     cidr_ipv4 = "0.0.0.0/0"
-    from_port = 443
-    ip_protocol = "tcp"
-    to_port = 443
+    ip_protocol = "-1"
+    
 }
 
 
@@ -110,7 +109,7 @@ resource "aws_iam_instance_profile" "terraform-instance-profile" {
 
 resource "aws_instance" "backup-test-server" {
     instance_type = "t2.micro"
-    ami = "ami-0bdc7d025135d7b49"
+    ami = "ami-0f8a61b66d1accaee"
     subnet_id = aws_subnet.echo-kilo-test-subnet01.id
     iam_instance_profile = aws_iam_instance_profile.terraform-instance-profile.name
     tags = {
@@ -121,3 +120,60 @@ resource "aws_instance" "backup-test-server" {
     
 }
 
+resource "aws_s3_bucket" "echo-kilo-test-vpc-new-bucket" {
+    provider = aws.us-east-1
+    bucket = "echo-kilo-test-vpc-new-bucket"
+    tags = {
+        Name = "terraform-test-bucket"
+        Environment = "testing"
+    }
+}
+
+
+
+
+
+resource "aws_iam_policy" "terraform-test-bucket-policy" {
+  name = "s3_access"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+        {
+            Effect = "Allow"
+            Action = [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+            ]
+            Resource = [
+                "${aws_s3_bucket.echo-kilo-test-vpc-new-bucket.arn}/*"
+            ]
+        }
+    ]
+  })
+}
+
+resource "aws_iam_role" "terraform-role-s3" {
+    name = "terraform-role-s3" 
+    assume_role_policy = jsonencode({
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Action": "sts:AssumeRole",
+                "Principal": {
+                    "Service": "ec2.amazonaws.com"
+                },
+            "Effect": "Allow"
+            
+
+            }
+        ]
+
+    })
+}
+
+resource "aws_iam_policy_attachment" "terraform-s3-testing" {
+    name = aws_iam_role.terraform-role.name
+    policy_arn = aws_iam_policy.terraform-test-bucket-policy.arn
+    roles = [aws_iam_role.terraform-role-s3.name]
+}
