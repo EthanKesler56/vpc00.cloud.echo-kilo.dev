@@ -151,6 +151,8 @@ resource "aws_iam_role" "terraform-role" {
             
 
             }
+
+    
         ]
 
     })
@@ -159,6 +161,12 @@ resource "aws_iam_role" "terraform-role" {
 resource "aws_iam_role_policy_attachment" "terraform-policy-attachment" {
     role = aws_iam_role.terraform-role.name
     policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+    
+}
+
+resource "aws_iam_role_policy_attachment" "terraform-policy-attachment-S3Files" {
+ role = aws_iam_role.terraform-role.name
+ policy_arn = "arn:aws:iam::aws:policy/AmazonS3FilesClientFullAccess" 
 }
 
 resource "aws_iam_instance_profile" "terraform-instance-profile" {
