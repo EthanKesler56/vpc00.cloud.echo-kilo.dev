@@ -27,32 +27,6 @@ resource "aws_internet_gateway" "echo-kilo-test-igw" {
     }
 }
 
-resource "aws_subnet" "echo-kilo-test-subnet02" {
-  vpc_id = aws_vpc.echo-kilo-test-vpc.id  
-  cidr_block = "172.16.2.0/24" 
-  tags = {
-    Name = "echo-kilo-test-subnet02"
-    Type = "Private"
-  }
-}
-
-
-resource "aws_internet_gateway" "echo-kilo-test-igw" {
-    vpc_id = aws_vpc.echo-kilo-test-vpc.id
-    tags = {
-        Name = "echo-kilo-test-igw"
-    }
-}
-
-
-  
-resource "aws_nat_gateway" "echo-kilo-test-ngw"{
-    allocation_id = aws_eip.echo-kilo-eip.id
-    subnet_id = aws_subnet.echo-kilo-test-subnet01.id  
-
-
-}
-
 resource "aws_route_table" "echo-kilo-test-public-route-table" {
     vpc_id = aws_vpc.echo-kilo-test-vpc.id
     route {
@@ -65,18 +39,24 @@ resource "aws_route_table" "echo-kilo-test-public-route-table" {
 
     }
 
-
-
 resource "aws_route_table_association" "echo-kilo-test-vpc-to-internet-route-table" {
 subnet_id = aws_subnet.echo-kilo-test-subnet01.id
 route_table_id = aws_route_table.echo-kilo-test-public-route-table.id
 }
 
 
+resource "aws_nat_gateway" "echo-kilo-test-ngw"{
+    allocation_id = aws_eip.ngw-eip.id
+    subnet_id = aws_subnet.echo-kilo-test-subnet01.id  
 
 
-
-
+}
+resource "aws_eip" "ngw-eip" {
+    domain = "vpc"
+    tags = {
+     Name = "nat-gateway-vpc"
+    }
+}
 
 
 resource "aws_subnet" "echo-kilo-test-subnet02" {
@@ -89,20 +69,6 @@ resource "aws_subnet" "echo-kilo-test-subnet02" {
 }
 
 
-  
-resource "aws_nat_gateway" "echo-kilo-test-ngw"{
-    allocation_id = aws_eip.ngw-eip.id
-    subnet_id = aws_subnet.echo-kilo-test-subnet01.id  
-    depends_on = [ aws_internet_gateway.echo-kilo-test-igw ]
-
-}
-
-resource "aws_eip" "ngw-eip" {
-    domain = "vpc"
-    tags = {
-     Name = "nat-gateway-vpc"
-    }
-}
 
 resource "aws_route_table" "echo-kilo-test-private-route-table" {
     vpc_id = aws_vpc.echo-kilo-test-vpc.id
@@ -154,6 +120,7 @@ resource "aws_iam_instance_profile" "terraform-instance-profile" {
     role = aws_iam_role.terraform-role.name
 }
 
+
 resource "aws_security_group" "allow-outbound" {
     name = "allow-outbound" 
     vpc_id = aws_vpc.echo-kilo-test-vpc.id
@@ -179,6 +146,15 @@ resource "aws_vpc_security_group_egress_rule" "allow-80" {
     ip_protocol = "tcp"
     to_port = 80
 }
+
+resource "aws_vpc_security_group_ingress_rule" "allow-2049" {
+    security_group_id = aws_security_group.allow-outbound.id
+    cidr_ipv4 = aws_vpc.echo-kilo-test-vpc.cidr_block
+    from_port = 2049
+    ip_protocol = "tcp"
+    to_port = 2049
+}
+
 
 
 resource "aws_instance" "backup-test-server" {
@@ -206,7 +182,7 @@ resource "aws_s3_bucket" "echo-kilo-test-vpc-new-bucket" {
 
 
 
-
+/*
 resource "aws_iam_policy" "terraform-test-bucket-policy" {
   name = "s3_access"
   policy = jsonencode({
@@ -251,3 +227,4 @@ resource "aws_iam_policy_attachment" "terraform-s3-testing" {
     policy_arn = aws_iam_policy.terraform-test-bucket-policy.arn
     roles = [aws_iam_role.terraform-role-s3.name]
 }
+*/
