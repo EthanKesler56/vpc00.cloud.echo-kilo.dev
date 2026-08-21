@@ -169,6 +169,18 @@ resource "aws_instance" "backup-test-server" {
         Name = "backup-test-server"
         Operating_System = "Ubuntu_Server_24.04"
     }
+    user_data = <<-EOF
+        #!/bin/bash
+        curl https://amazon-efs-utils.aws.com/efs-utils-installer.sh | sudo sh -s -- --install
+        mkdir -p /mnt/s3-test
+        sudo mount -t s3files fs-0ea0fcc97ff7d10a2 /mnt/s3files
+
+
+
+
+
+    EOF
+
    
     
 }
@@ -225,8 +237,8 @@ resource "aws_iam_policy" "s3-bucket-policy" {
 }
 
 resource "aws_iam_role_policy_attachment" "s3-policy-attachment" {
-    role = aws_iam_role.s3-bucket-role
-    policy_arn = aws_iam_policy.s3-bucket-policy
+    role = aws_iam_role.s3-bucket-role.id
+    policy_arn = aws_iam_policy.s3-bucket-policy.arn
 }
 
 
@@ -244,8 +256,6 @@ resource "aws_s3_bucket" "echo-kilo-test-vpc-new-bucket" {
 }
 
 
-
-
 resource "aws_s3_bucket_versioning" "echo-kilo-test-vpc-new-bucket-versioning" {
     provider = aws.us-east-1
     bucket = aws_s3_bucket.echo-kilo-test-vpc-new-bucket.id
@@ -261,5 +271,8 @@ resource "aws_s3files_file_system" "terraform-test-s3files" {
   role_arn = aws_iam_role.s3-bucket-role.arn
 }
 
-
+resource "aws_s3files_mount_target" "terraform-mount-target-test" {
+  file_system_id = aws_s3files_file_system.terraform-test-s3files.id
+  subnet_id = aws_subnet.echo-kilo-test-subnet02.id
+}
 
