@@ -2,7 +2,7 @@ terraform {
     required_providers {
         aws = {
             source = "hashicorp/aws"
-            version = "~> 5.0"
+            version = "~> 6.47"
             
         }
          
@@ -14,3 +14,5 @@ provider "aws" {
     alias = "us-east-1"
     region = "us-east-1"
 }
+
+data "aws_caller_identity" "current" {}
