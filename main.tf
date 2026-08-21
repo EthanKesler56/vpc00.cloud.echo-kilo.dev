@@ -121,15 +121,15 @@ resource "aws_iam_instance_profile" "terraform-instance-profile" {
 }
 
 
-resource "aws_security_group" "allow-outbound" {
+resource "aws_security_group" "security-group-one" {
     name = "allow-outbound" 
     vpc_id = aws_vpc.echo-kilo-test-vpc.id
     tags = {
-        Name = "Allow outbound"
+        Name = "security-group-one"
     }
 }
 
-resource "aws_vpc_security_group_egress_rule" "allow-443" {
+resource "aws_vpc_security_group_egress_rule" "allow-outbound-HTTPS" {
     security_group_id = aws_security_group.allow-outbound.id
     cidr_ipv4 = aws_vpc.echo-kilo-test-vpc.cidr_block
     from_port = 443
@@ -139,20 +139,22 @@ resource "aws_vpc_security_group_egress_rule" "allow-443" {
 
 
 
-resource "aws_vpc_security_group_egress_rule" "allow-80" {
+resource "aws_vpc_security_group_egress_rule" "allow-outbound-HTTP" {
     security_group_id = aws_security_group.allow-outbound.id
     cidr_ipv4 = aws_vpc.echo-kilo-test-vpc.cidr_block
     from_port = 80
     ip_protocol = "tcp"
     to_port = 80
+    description = "Allow outbound HTTP"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "allow-2049" {
+resource "aws_vpc_security_group_ingress_rule" "allow-inbound-NFS" {
     security_group_id = aws_security_group.allow-outbound.id
     cidr_ipv4 = aws_vpc.echo-kilo-test-vpc.cidr_block
     from_port = 2049
     ip_protocol = "tcp"
     to_port = 2049
+    description = "Allow inbound NFS"
 }
 
 
@@ -179,52 +181,10 @@ resource "aws_s3_bucket" "echo-kilo-test-vpc-new-bucket" {
     }
 }
 
-
-
-
-/*
-resource "aws_iam_policy" "terraform-test-bucket-policy" {
-  name = "s3_access"
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-        {
-            Effect = "Allow"
-            Action = [
-                "s3:GetObject",
-                "s3:PutObject",
-                "s3:DeleteObject"
-            ]
-            Resource = [
-                "${aws_s3_bucket.echo-kilo-test-vpc-new-bucket.arn}/*"
-            ]
-        }
-    ]
-  })
+resource "aws_s3files_file_system" "test-file-system" {
+    bucket = aws_s3_bucket.echo-kilo-test-vpc-new-bucket.arn
+    role_arn = aws_iam_role.terraform-role.arn
 }
 
-resource "aws_iam_role" "terraform-role-s3" {
-    name = "terraform-role-s3" 
-    assume_role_policy = jsonencode({
-        "Version": "2012-10-17",
-        "Statement": [
-            {
-                "Action": "sts:AssumeRole",
-                "Principal": {
-                    "Service": "ec2.amazonaws.com"
-                },
-            "Effect": "Allow"
-            
 
-            }
-        ]
 
-    })
-}
-
-resource "aws_iam_policy_attachment" "terraform-s3-testing" {
-    name = aws_iam_role.terraform-role.name
-    policy_arn = aws_iam_policy.terraform-test-bucket-policy.arn
-    roles = [aws_iam_role.terraform-role-s3.name]
-}
-*/
