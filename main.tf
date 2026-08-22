@@ -169,18 +169,14 @@ resource "aws_instance" "backup-test-server" {
         Name = "backup-test-server"
         Operating_System = "Ubuntu_Server_24.04"
     }
+    
     user_data = <<-EOF
         #!/bin/bash
-        curl https://amazon-efs-utils.aws.com/efs-utils-installer.sh | sudo sh -s -- --install
+        curl https://amazon-efs-utils.aws.com/efs-utils-installer.sh | sh -s -- --install
         mkdir -p /mnt/s3-test
-        sudo mount -t s3files fs-0ea0fcc97ff7d10a2 /mnt/s3files
-
-
-
-
-
+        mount -t s3files "${aws_s3files_file_system.terraform-test-s3files.id}:/" /mnt/s3-test
     EOF
-
+    depends_on = [aws_s3files_mount_target.terraform-mount-target-test]
    
     
 }
@@ -263,6 +259,13 @@ resource "aws_s3_bucket_versioning" "echo-kilo-test-vpc-new-bucket-versioning" {
         status = "Enabled"
     }
 }
+
+resource "aws_s3_object" "test-file" {
+    bucket = aws_s3_bucket.echo-kilo-test-vpc-new-bucket.id
+    key = "terraform.txt"
+    source = "${path.module}/Terraform.txt"
+    }
+
 
 
 
