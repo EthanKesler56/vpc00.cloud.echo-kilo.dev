@@ -289,17 +289,7 @@ resource "aws_iam_role_policy_attachment" "s3-policy-attachment" {
 
 
 
-/*
-resource "aws_s3_bucket" "echo-kilo-test-vpc-new-bucket" {
-    provider = aws.us-east-1
-    bucket = "echo-kilo-test-vpc-new-bucket"
-    tags = {
-        Name = "terraform-test-bucket"
-        Environment = "testing"
-    }
-    
-}
-*/
+
 
 resource "aws_s3_bucket_versioning" "echo-kilo-test-vpc-new-bucket-versioning" {
     provider = aws.us-east-1
@@ -308,13 +298,7 @@ resource "aws_s3_bucket_versioning" "echo-kilo-test-vpc-new-bucket-versioning" {
         status = "Enabled"
     }
 }
-/*
-resource "aws_s3_object" "test-file" {
-    bucket = data.aws_s3_bucket.echo-kilo-existing-bucket-test.id
-    key = "terraform.txt"
-    source = "${path.module}/Terraform.txt"
-    }
-*/
+
 
 
 
