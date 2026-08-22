@@ -16,3 +16,7 @@ provider "aws" {
 }
 
 data "aws_caller_identity" "current" {}
+
+data "aws_s3_bucket" "nuc01-backups-cloud" {
+    bucket = "nuc01-backups-cloud"
+}
