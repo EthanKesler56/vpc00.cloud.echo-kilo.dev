@@ -17,6 +17,11 @@ provider "aws" {
 
 data "aws_caller_identity" "current" {}
 
-data "aws_s3_bucket" "nuc01-backups-cloud" {
-    bucket = "nuc01-backups-cloud"
+data "aws_s3_bucket" "education-nuc01-home-echo-kilo-dev" {
+    bucket = "education.nuc01.home.echo-kilo.dev"
+}
+
+
+data "aws_secretsmanager_secret" "test" {
+    name = "Test"
 }

@@ -1,0 +1,68 @@
+"""
+  os.walk(directory) by itself is a 'generator' class type. 
+ 'next' method prints the next item from an iterator. Iterator being os.walk(directory) in this case.
+  if printed without 'next' -> I get <generator object walk at 0xMEMADDRESS>, 
+  but with next I get a tuple containing the info about the passed directory parameter.  
+"""
+ 
+"""
+ Getting the top level dirs of the passed directory param, while ignoring any hidden dirs. 
+ dirs is a list, not a tuple*, the list of top level dirs is a list but an element in the returned tuple. 
+"""
+
+"""
+from pathlib import Path
+
+def build_dict(directory):
+
+    directory = Path(directory)
+
+    dir_dict = {}
+
+    for item in directory.iterdir():
+
+        if item.is_dir():
+            # Recursion:
+            # Create a new dictionary specifically for this directory
+            dir_dict[item.name] = build_dict(item)
+
+    return dir_dict
+
+
+result = build_dict("/path/to/test")
+
+print(result)
+
+"""
+
+
+
+"""
+ 
+  return dir_list ## -> This is what should be passed to cloud env python script! 
+ 
+
+ 
+
+ 
+
+###Before anything else, just want to try out recursion. 
+###Will need to run tests to verify checksums are being correctly produced.###
+
+def iterate_dir(directory):
+ 
+ sum_list = []
+ for item in Path(directory).iterdir():
+  if os.path.isdir(item): #Recursive Case
+    sum_list.extend(iterate_dir(item)) # Extend is used to add all elements from an iterable to the end of a list.
+  elif os.path.isfile(item): #Base Case
+      with open(item, 'rb') as f:
+        chk_sum =  hashlib.sha256(f.read()).hexdigest()
+
+        sum_list.append((str(item),chk_sum))
+ return sum_list
+"""
+
+
+
+https://www.pythoncentral.io/how-to-traverse-a-directory-tree-in-python-guide-to-os-walk/
